@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraude AI - Dashboard de Mitigación</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i> Fraude **AI**
+            </div>
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-item active" data-target="dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard Principal
+                </a>
+                <a href="#regionales" class="nav-item" data-target="regionales">
+                    <i class="fas fa-map-marked-alt"></i> Predicciones Regionales
+                </a>
+                <a href="#politicas" class="nav-item" data-target="politicas">
+                    <i class="fas fa-cog"></i> Políticas de Mitigación
+                </a>
+                <a href="#modelo" class="nav-item" data-target="modelo">
+                    <i class="fas fa-robot"></i> Modelo de Detección
+                </a>
+            </nav>
+            <div class="download-section">
+                <button class="btn-download" onclick="simularDescarga()">
+                    <i class="fas fa-download"></i> Descargar Reporte
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title" id="pageTitle">Dashboard Principal - Visión General</div>
+                <div class="user-info">
+                    <span>Bienvenido, **Sergio**</span>
+                    <span class="user-avatar">SM</span>
+                </div>
+            </header>
+
+            <div class="views-container">
+
+                <section id="dashboard" class="view-section active">
+                    <div class="filter-controls">
+                        <button class="filter-btn active" onclick="simularCambioKPIs('24h')">Últimas 24h</button>
+                        <button class="filter-btn" onclick="simularCambioKPIs('7d')">Últimos 7 días</button>
+                        <button class="filter-btn" onclick="simularCambioKPIs('30d')">Últimos 30 días</button>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-box">
+                            <h3 class="kpi-label">TRANSACCIONES TOTALES (<span id="time-filter-label">24h</span>)</h3>
+                            <div class="kpi-value" id="totalTransacciones">0 M</div>
+                            <div class="sparkline-container" id="sparkline-1"></div>
+                        </div>
+                        <div class="kpi-box red-border">
+                            <h3 class="kpi-label">TRANSACCIONES SOSPECHOSAS (<span id="time-filter-label">24h</span>)</h3>
+                            <div class="kpi-value" id="transaccionesSospechosas">0</div>
+                            <div class="sparkline-container" id="sparkline-2"></div>
+                        </div>
+                        <div class="kpi-box red-border">
+                            <h3 class="kpi-label">VOLUMEN POTENCIAL DE FRAUDE (<span id="time-filter-label">24h</span>)</h3>
+                            <div class="kpi-value" id="volumenPotencial">0 M €</div>
+                            <div class="sparkline-container" id="sparkline-3"></div>
+                        </div>
+                        <div class="kpi-box green-border">
+                            <h3 class="kpi-label">PRECISIÓN DEL MODELO AI</h3>
+                            <div class="kpi-value" id="precisionModelo">0%</div>
+                            <div class="sparkline-container" id="sparkline-4"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-grid-2">
+                        
+                        <div class="chart-box">
+                            <h3 class="box-title">Patrones de Fraude Detectados (%)</h3>
+                            <div class="chart-container-patrones">
+                                <canvas id="patronesChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="table-box" id="transacciones-widget">
+                            <h3 class="box-title">Transacciones Bloqueadas Recientes (Score > 85)</h3>
+                            <div class="table-scroll">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>USUARIO (PAÍS)</th>
+                                            <th>COMUNIDAD</th>
+                                            <th>MONTO</th>
+                                            <th>SCORE</th>
+                                            <th>PATRÓN</th>
+                                            <th>ESTADO</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="transaccionesBody">
+                                        </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="regionales" class="view-section oculto">
+                    <h2>🗺️ Análisis de Riesgo Geográfico</h2>
+                    
+                    <div class="regional-controls-grid">
+                        <div class="select-container">
+                            <label for="selectorComunidad">Comunidad Autónoma:</label>
+                            <select id="selectorComunidad"></select>
+                        </div>
+                        <div class="select-container">
+                            <label for="selectorProvincia">Provincia:</label>
+                            <select id="selectorProvincia" disabled></select>
+                        </div>
+                    </div>
+                    
+                    <div class="regional-result-grid">
+                        <div class="regional-box oculto" id="resultadoRegional">
+                            <h3>Riesgo Detectado en: <span id="nombreProvincia">---</span> (<span id="nombreComunidad">---</span>)</h3>
+                            
+                            <div class="riesgo-details">
+                                <div class="detail-item">
+                                    <p class="detail-label">Nivel de Alerta</p>
+                                    <p class="detail-value" id="nivelAlerta">---</p>
+                                </div>
+                                <div class="detail-item">
+                                    <p class="detail-label">Volumen Potencial de Riesgo</p>
+                                    <p class="detail-value" id="volumenRiesgo">---</p>
+                                </div>
+                                <div class="detail-item">
+                                    <p class="detail-label">Patrón de Fraude Dominante</p>
+                                    <p class="detail-value" id="patronFraude">---</p>
+                                </div>
+                            </div>
+
+                            <div class="riesgo-gauge">
+                                <p class="gauge-label">Índice de Riesgo Predictivo</p>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" id="indiceRiesgoBar" style="width: 0%;"></div>
+                                </div>
+                                <div class="gauge-value" id="indiceRiesgoValor">---</div>
+                            </div>
+                            <button class="btn-action-reg" onclick="mitigarFraudeCNP()">🛡️ Aplicar Regla de Mitigación Automática</button>
+                        </div>
+                        
+                        <div class="trend-box">
+                            <h3 class="box-title">Tendencia de Riesgo Local (10 Días)</h3>
+                            <div class="chart-container-tendencia">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="politicas" class="view-section oculto">
+                    <h2>⚙️ Gestión de Políticas y Mitigación</h2>
+                    
+                    <div class="politicas-grid">
+                        
+                        <div class="policy-card">
+                            <h3>Umbral de Bloqueo Automático</h3>
+                            <div class="threshold-display">
+                                <span id="currentThreshold">85</span>
+                            </div>
+                            <p class="policy-note">Score mínimo de riesgo para bloquear una transacción automáticamente.</p>
+                            
+                            <form id="threshold-form" class="threshold-form">
+                                <input type="number" id="new-threshold" min="0" max="100" required value="85">
+                                <button type="submit" class="btn-action">Actualizar Umbral</button>
+                            </form>
+                        </div>
+                        
+                        <div class="policy-card quick-actions">
+                            <h3>Acciones Rápidas de Mitigación</h3>
+                            <p class="policy-note">Acciones inmediatas para responder a picos de fraude o alertas críticas.</p>
+                            
+                            <button class="btn-quick-action action-yellow" onclick="simularAccion('Revisión de Logs en Tiempo Real')">
+                                <i class="fas fa-search"></i> Revisar Logs en RT
+                            </button>
+                            <button class="btn-quick-action action-blue" onclick="mitigarFraudeCNP()">
+                                <i class="fas fa-cog"></i> Desplegar Regla CNP
+                            </button>
+                            <button class="btn-quick-action action-red" onclick="simularAccion('Bloqueo de IP de Origen Crítico')">
+                                <i class="fas fa-ban"></i> Bloquear IP
+                            </button>
+                        </div>
+                        
+                    </div>
+                </section>
+
+                <section id="modelo" class="view-section oculto">
+                    <h2>🤖 Modelo de Detección - Detalles Técnicos</h2>
+                    
+                    <div class="model-details-grid">
+                        
+                        <div class="model-card-metrics">
+                            <h3>Métricas de Rendimiento Actual</h3>
+                            <div class="metrics-kpi-grid">
+                                <div><p>Precisión (Accuracy)</p><span class="metric-value" id="metric-accuracy">---</span></div>
+                                <div><p>F1-Score</p><span class="metric-value" id="metric-f1">---</span></div>
+                                <div><p>ROC-AUC</p><span class="metric-value" id="metric-rocauc">---</span></div>
+                                <div><p>Latencia Inferencial</p><span class="metric-value" id="metric-latency">---</span></div>
+                            </div>
+                            <div class="model-status-info">
+                                <p>Versión Actual: <strong id="last-training-date">---</strong></p>
+                                <p>Estado: <span id="model-status" class="status-badge">---</span></p>
+                            </div>
+                            <button class="btn-action" onclick="simularRetrain()">🚀 Re-Entrenar y Desplegar (v1.5.0)</button>
+                        </div>
+
+                        <div class="model-card">
+                            <h3>Matriz de Confusión</h3>
+                            <div id="confusionMatrixContainer" class="confusion-matrix-container">
+                                </div>
+                        </div>
+
+                        <div class="model-card full-width">
+                            <h3>Historial de Entrenamiento y Despliegue</h3>
+                            <div class="table-scroll">
+                                <table class="data-table log-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Versión</th>
+                                            <th>Fecha</th>
+                                            <th>Resultado</th>
+                                            <th>Duración</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="log-body">
+                                        </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Lógica de navegación y recarga de gráficos
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar datos y gráficos al inicio
+            cargarKpisGlobales();
+            renderSparklines();
+            renderPatronesChart();
+            renderTransaccionesTable();
+            inicializarSelectores();
+            renderTrendChart();
+            cargarUmbralPoliticas();
+            cargarModeloDetails();
+            
+            // Asignar el handler del formulario de Umbral
+            const thresholdForm = document.getElementById('threshold-form');
+            if (thresholdForm) {
+                thresholdForm.addEventListener('submit', handleThresholdSubmit);
+            }
+
+            // Lógica para cambiar de vista (basado en la barra lateral)
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('data-target');
+
+                    // Actualizar el título y el estado activo
+                    document.getElementById('pageTitle').textContent = this.textContent.trim();
+                    document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Mostrar la sección correspondiente
+                    document.querySelectorAll('.view-section').forEach(section => {
+                        section.classList.add('oculto');
+                    });
+                    document.getElementById(targetId).classList.remove('oculto');
+                    
+                    // Recargar gráficos si es necesario al cambiar de vista
+                    if (targetId === 'dashboard') {
+                        renderPatronesChart();
+                    } else if (targetId === 'regionales') {
+                        renderTrendChart();
+                    }
+                });
+            });
+            
+            // Lógica para cambiar filtros de tiempo
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
